@@ -1,0 +1,27 @@
+{
+    "name": "bruno/avaliacao-outsera",
+    "description": "Teste prático para API REST para cálculo de intervalos de premiações de produtores",
+    "type": "project",
+    "license": "proprietary",
+    "autoload": {
+        "psr-4": {
+            "Bruno\\AvaliacaoOutsera\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Bruno\\AvaliacaoOutsera\\Tests\\": "tests/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Bruno Delgado",
+            "email": "brunno.bbd12@gmail.com"
+        }
+    ],
+    "minimum-stability": "stable",
+    "require": {},
+    "require-dev": {
+        "phpunit/phpunit": "^13.5"
+    }
+}
