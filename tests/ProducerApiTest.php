@@ -74,4 +74,53 @@ class ProducerApiTest extends TestCase
 
         self::assertSame($expected, $result);
     }
+
+    public function testReturns405WhenMethodIsNotAllowed(): void
+    {
+        http_response_code(200);
+
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_SERVER['REQUEST_URI'] = '/api/producers/intervals';
+
+        ob_start();
+
+        try {
+            $this->route->dispatch();
+        } finally {
+            $response = ob_get_clean();
+        }
+
+        self::assertSame(405, http_response_code());
+
+        $result = json_decode($response, true);
+
+        self::assertSame([
+            'error' => 'Método não permitido'
+        ], $result);
+    }
+
+    public function testReturns404WhenRouteDoesNotExist(): void
+    {
+        http_response_code(200);
+
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+        $_SERVER['REQUEST_URI'] = '/api/rota-inexistente';
+
+        ob_start();
+
+        try {
+            $this->route->dispatch();
+        } finally {
+            $response = ob_get_clean();
+        }
+
+        self::assertSame(404, http_response_code());
+
+        $result = json_decode($response, true);
+
+        self::assertSame([
+            'error' => 'Rota não encontrada'
+        ], $result);
+    }
+
 }
