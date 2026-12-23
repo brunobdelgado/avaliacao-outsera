@@ -36,25 +36,32 @@ class ProducerService
 
     public function getMinMaxIntervals(): array
     {
-        $intervals = array_filter(
-            $this->getProducerIntervals(),
-            fn($interval) => $interval['interval'] !== null
-        );
+        $minInterval = null;
+        $maxInterval = null;
+        $min = [];
+        $max = [];
 
-        $intervalValues = array_column($intervals, 'interval');
+        foreach ($this->getProducerIntervals() as $interval) {
+            if ($interval['interval'] === null) {
+                continue;
+            }
 
-        $minInterval = min($intervalValues);
-        $maxInterval = max($intervalValues);
+            $currentInterval = $interval['interval'];
 
-        $min = array_values(array_filter(
-            $intervals,
-            fn($interval) => $interval['interval'] === $minInterval
-        ));
+            if ($minInterval === null || $currentInterval < $minInterval) {
+                $minInterval = $currentInterval;
+                $min = [$interval];
+            } elseif ($currentInterval == $minInterval) {
+                $min[] = $interval;
+            }
 
-        $max = array_values(array_filter(
-            $intervals,
-            fn($interval) => $interval['interval'] === $maxInterval
-        ));
+            if ($maxInterval === null || $currentInterval > $maxInterval) {
+                $maxInterval = $currentInterval;
+                $max = [$interval];
+            } elseif ($currentInterval == $maxInterval) {
+                $max[] = $interval;
+            }
+        }
 
         return [
             'min' => $min,

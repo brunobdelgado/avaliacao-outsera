@@ -36,6 +36,8 @@ class CsvImporter
             VALUES (:movie_id, :producer_id)
         ");
 
+        $producerIds = [];
+
         try {
             $pdo->beginTransaction();
 
@@ -49,10 +51,6 @@ class CsvImporter
                 $producerString = str_replace(', and ', ', ', $producerString);
                 $producerString = str_replace(' and ', ', ', $producerString);
 
-                $producers = array_filter(
-                    array_map('trim', explode(',', $producerString))
-                );
-
                 $movieStatement->execute([
                     ':year' => $year,
                     ':title' => $title,
@@ -62,20 +60,28 @@ class CsvImporter
 
                 $movieId = $pdo->lastInsertId();
 
-                foreach ($producers as $producer) {
-                    $producerStatement->execute([
-                        ':name' => $producer
-                    ]);
+                foreach (explode(',', $producerString) as $producer) {
+                    $producer = trim($producer);
 
-                    $findProducerStatement->execute([
-                        ':name' => $producer
-                    ]);
+                    if ($producer === '') {
+                        continue;
+                    }
 
-                    $producerId = $findProducerStatement->fetchColumn();
+                    if (!isset($producerIds[$producer])) {
+                        $producerStatement->execute([
+                            ':name' => $producer
+                        ]);
+
+                        $findProducerStatement->execute([
+                            ':name' => $producer
+                        ]);
+
+                        $producerIds[$producer] = $findProducerStatement->fetchColumn();
+                    }
 
                     $relationshipStatement->execute([
                         ':movie_id' => $movieId,
-                        ':producer_id' => $producerId
+                        ':producer_id' => $producerIds[$producer]
                     ]);
                 }
             }
